@@ -17,6 +17,43 @@ Agent skills for software design and development, based on Domain-Driven Design 
 | Quality | [`domain-testing`](.claude/skills/domain-testing/SKILL.md) | Write scenario tests in the domain's language |
 | Quality | [`ddd-review`](.claude/skills/ddd-review/SKILL.md) | Catch CRUD drift, oversized Aggregates and leaks between contexts |
 
+## How it works
+
+```mermaid
+flowchart TD
+    S(["Your sources: code, docs, tickets, people"])
+
+    subgraph U["1. Understand"]
+        DUL["discover-ubiquitous-language"] --> ES["event-storming"]
+    end
+
+    subgraph B["2. Draw the boundaries"]
+        SC["subdomains-and-contexts"] --> CM["context-mapping"]
+    end
+
+    subgraph T["3. Build, one context at a time"]
+        AD["aggregate-design"] --- VO["entities-and-value-objects"]
+        DE["domain-events"] --- AR["application-and-repositories"]
+        DT["domain-testing"]
+    end
+
+    subgraph Q["4. Check"]
+        DR["ddd-review"]
+    end
+
+    S --> U
+    U -->|"docs/scenarios: glossary, scenarios<br/>docs/domain: events, hotspots"| B
+    B -->|"docs/domain: subdomains, contexts, context map"| T
+    T -->|"code and tests"| Q
+    Q -.->|"design problem"| T
+    Q -.->|"wrong boundary"| B
+    Q -.->|"unclear term"| U
+```
+
+- **Solid arrows** show what each stage hands to the next. **Dotted arrows** show where a review sends you back.
+- **You stay in charge:** the skills in stages 1 and 2 stop for your approval, and only a person can mark a term or boundary as confirmed.
+- **You can start anywhere:** each skill also works on its own.
+
 ## Suggested order
 
 1. **Understand:** `discover-ubiquitous-language`, then `event-storming`
