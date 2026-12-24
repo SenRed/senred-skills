@@ -20,6 +20,7 @@ Ask for the root directory if it is not given. Default: `docs/scenarios/`.
 ├── README.md                     the contract, restated for this project
 ├── GLOSSARY.md                   the words, and where sources disagree on them
 ├── areas.yaml                    features grouped into functional areas
+├── SOURCES.md                    the knowledge sources, and how far to trust each
 ├── QUESTIONS.md                  conflicts and open questions for domain experts
 └── <area>/
     ├── <feature>.feature         what happens, in plain language (Gherkin)
@@ -28,11 +29,36 @@ Ask for the root directory if it is not given. Default: `docs/scenarios/`.
 
 ## Process
 
-1. **Discover.** Find the languages, tests, entry points, UI text, translations, docs and any existing glossary or corpus. Note what is missing.
-2. **Propose.** List areas, personas, features and cross-area features. Stop for approval.
-3. **Pilot.** Complete one area end to end. Stop for review.
-4. **Continue** area by area. Update the glossary, and re-check earlier features for new cross-area links, each time.
-5. **Finish** with the checks under "Done when" and a summary of conflicts and questions.
+1. **Gather sources.** Ask the user what else holds knowledge about the domain, as described under "Sources". Do this before exploring.
+2. **Discover.** Read the sources provided. In the repository, find the languages, tests, entry points, UI text, translations, docs and any existing glossary or corpus. Note what is missing.
+3. **Propose.** List areas, personas, features and cross-area features. Stop for approval.
+4. **Pilot.** Complete one area end to end. Stop for review.
+5. **Continue** area by area. Update the glossary, and re-check earlier features for new cross-area links, each time.
+6. **Finish** with the checks under "Done when" and a summary of conflicts and questions.
+
+## Sources
+
+Much of the language lives outside the code. Ask in one message, offering this list:
+
+- **People:** domain experts, support, sales, operations
+- **Documents:** specs, contracts, regulations, training material, wikis
+- **Conversations:** tickets, support requests, interview or workshop notes
+- **The product:** live or test URL, screenshots, demos, marketing pages
+- **Existing language work:** glossaries, event storming boards, context maps
+- **Related systems:** other repositories, APIs, partner documentation
+
+Also ask which source wins when two disagree, and which are outdated or confidential.
+
+Record the answers in `SOURCES.md`, with the repository itself as the first entry:
+
+| Id | Source | Type | Owner | Date | Trust | Confidential | Read |
+|---|---|---|---|---|---|---|---|
+
+- If the user has nothing to add, continue with the repository alone and say so in `README.md`.
+- Never wait for a source the user cannot provide. Log it in `QUESTIONS.md`.
+- Mark a source as read only if you opened it. If you cannot open one, say so and ask for an export or a paste.
+- Give a confidential source a neutral label, such as `confidential-1`. Never quote it, name it or link to it in the corpus.
+- On re-runs, show the existing list and ask what has changed.
 
 ## Features and scenarios
 
@@ -106,7 +132,8 @@ scenarios:
   - id: renew-membership-before-expiry
     confidence: observed           # observed | inferred
     sources:
-      - type: test                 # test | code | ui-text | docs | expert
+      - source: repo               # id from SOURCES.md
+        type: test                 # test | code | ui-text | docs | expert | ticket | interview | regulation
         location: tests/renewal_test.py:42
         commit: <sha>
     reproduce: <command or manual steps>
@@ -114,7 +141,7 @@ scenarios:
 
 - `observed` means you ran it or saw it happen. Reading code or tests without running them is `inferred`.
 - No evidence means no scenario. Add a question instead.
-- If sources disagree, cite both and add a question.
+- If sources disagree, cite both and add a question. The user's order of trust decides which one to propose, not which one to hide.
 
 ## Glossary
 
@@ -139,6 +166,7 @@ Status is `candidate`, `confirmed` or `disputed`.
 ## Done when
 
 - Every scenario has a unique id and matching evidence.
+- Every evidence entry points to a source listed in `SOURCES.md`.
 - Every domain term used in a scenario is in the glossary.
 - Every cross-area feature has matching tags and `areas.yaml` entries, and exists in one file only.
 - Every `.feature` and `.yaml` file parses.
